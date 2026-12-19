@@ -3,8 +3,8 @@
 3D stealth and prank game built in Unity 6.6 (`6000.6.10f1`) with URP and C#.
 
 ## Team (Omar from hell)
-- **Ali Ahmed Ali Ali** (`320240193`) - 50%: 3D cutaway house map, lighting and shadows, URP materials, procedural 3D props (`BuildLathe`, `EscapeExitDoor`), character animations, and dynamic 3D orbit camera.
-- **Mohamed Ashraf** (`320240221`) - 50%: 7-state enemy AI (`EnemyAI` vision cone, raycast occlusion, hearing), player movement and click navigation, prank system and burst physics, Arabic HUD, and audio/video playback.
+- **Ali Ahmed Ali Ali** (`320240193`) - 55%: 3D cutaway house map, lighting and shadows, URP materials, procedural 3D props (`BuildLathe`, `EscapeExitDoor`), character animations, dynamic 3D orbit camera, and final build integration.
+- **Mohamed Ashraf** (`320240221`) - 45%: 7-state enemy AI (`EnemyAI` vision cone, raycast occlusion, hearing), player movement and click navigation, prank system and burst physics, Arabic HUD, and audio/video playback.
 
 ## Game Overview
 You play as **Om Omar** sneaking around **Omar Farag's** 4-floor cutaway house (Basement, 1F, 2F, 3F). Collect 5 prank items scattered across the rooms, set up all 5 pranks without getting caught, hide in closets or move between floors to lose Omar, unlock the Dining Room exit door, and escape before the 5-minute timer runs out or you lose all 3 lives.
