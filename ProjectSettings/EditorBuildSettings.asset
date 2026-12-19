@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 1c6f8572defa56944a38bdff09f7ccb2
+  - enabled: 1
+    path: Assets/Scenes/LevelSelection.unity
+    guid: d62c4b7117d38d345a3e45b16cfe8401
+  - enabled: 1
+    path: Assets/Scenes/CharacterInspection.unity
+    guid: 8f0e7f9b05d43ec4ca845e5011e981fe
+  - enabled: 1
+    path: Assets/Scenes/OmarFaragHouse.unity
+    guid: d4ee26e2e2a26be4bb339d3dc8a8cf54
+  m_configObjects: {}

@@ -1,0 +1,6 @@
+newmtl OmOmar_3D_Mat
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+d 1.0
+map_Kd OmOmar_3D_Albedo.png

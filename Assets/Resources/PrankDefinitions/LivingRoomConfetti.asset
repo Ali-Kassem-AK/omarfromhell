@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f51ec61d1b9904547bc5d0e928dce982, type: 3}
+  m_Name: LivingRoomConfetti
+  m_EditorClassIdentifier: Assembly-CSharp::OmarFromHell.Pranks.PrankDefinition
+  archetype: 2
+  prankTitle: Confetti Living Room Pop
+  locationName: Living Room - 2F
+  requiredItemName: Confetti Tissue Box
+  itemAccentColor: {r: 0.76, g: 0.24, b: 0.28, a: 1}
+  reactionMessage: POP! Colorful confetti showered Omar Farag on the sofa!
+  scoreReward: 200
+  triggerRadius: 1.95
+  setupDuration: 2.3
+  reactionDuration: 4.1
+  lockPlayerInputDuringReaction: 0
+  focusCameraDuringReaction: 1
+  cameraFocusZoom: 0.68
+  cameraShakeIntensity: 0.3
+  cameraShakeDuration: 0.4
+  primaryParticleCount: 120
+  particleScaleMultiplier: 2.35
+  setupSfx: 9
+  climaxSfx: 10
+  secondarySfx: 11

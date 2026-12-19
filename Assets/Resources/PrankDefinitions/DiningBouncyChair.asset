@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f51ec61d1b9904547bc5d0e928dce982, type: 3}
+  m_Name: DiningBouncyChair
+  m_EditorClassIdentifier: Assembly-CSharp::OmarFromHell.Pranks.PrankDefinition
+  archetype: 3
+  prankTitle: Bouncy Dining Chair
+  locationName: Dining Room - 1F
+  requiredItemName: Brass Squeeze Horn
+  itemAccentColor: {r: 0.92, g: 0.72, b: 0.18, a: 1}
+  reactionMessage: HONK-BOING! The hidden brass squeeze horn launched Omar Farag!
+  scoreReward: 175
+  triggerRadius: 1.95
+  setupDuration: 2.4
+  reactionDuration: 4.15
+  lockPlayerInputDuringReaction: 0
+  focusCameraDuringReaction: 1
+  cameraFocusZoom: 0.72
+  cameraShakeIntensity: 0.28
+  cameraShakeDuration: 0.38
+  primaryParticleCount: 24
+  particleScaleMultiplier: 1.9
+  setupSfx: 12
+  climaxSfx: 13
+  secondarySfx: 12
