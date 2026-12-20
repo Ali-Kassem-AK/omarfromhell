@@ -5,8 +5,10 @@ using UnityEngine;
 
 namespace OmarFromHell
 {
+    // Helper that binds all collectible items, hiding wardrobes, and staircase portals in the scene.
     public static class HouseInteractables
     {
+        // Finds items, wardrobes, and stair doors by name, attaches components, and links floor portals.
         public static void WireAllInScene()
         {
             foreach (var spec in PrankSystem.AllPranks)
@@ -40,6 +42,7 @@ namespace OmarFromHell
         }
     }
 
+    // Collectible prank item that floats, spins, and rebuilds missing procedural lathe meshes.
     public class InteractableItem : MonoBehaviour
     {
         public string itemName;
@@ -47,12 +50,14 @@ namespace OmarFromHell
 
         private Vector3 startPos;
 
+        // Stores the item's base height for bobbing and builds any missing procedural 3D meshes.
         private void Awake()
         {
             startPos = transform.position;
             RepairMissingMeshes();
         }
 
+        // Generates procedural lathe meshes for bottles, salt jar, and horn parts if MeshFilter is empty.
         private void RepairMissingMeshes()
         {
             foreach (var mf in GetComponentsInChildren<MeshFilter>(true))
@@ -68,6 +73,7 @@ namespace OmarFromHell
             }
         }
 
+        // Procedurally generates a 3D surface-of-revolution mesh (16 segments, 6 rings) with smooth normals.
         private static Mesh BuildLathe(float rBot, float rTop, float h, float y0, bool bulb = false)
         {
             const int segs = 16;
@@ -98,6 +104,7 @@ namespace OmarFromHell
             return m;
         }
 
+        // Animates the uncollected item with a gentle up/down sine bob and continuous Y rotation.
         private void Update()
         {
             if (isCollected) return;
@@ -105,6 +112,7 @@ namespace OmarFromHell
             transform.Rotate(0f, 45f * Time.deltaTime, 0f);
         }
 
+        // Marks the item collected, adds it to player inventory, and hides the 3D object.
         public void Collect(PlayerController player)
         {
             if (isCollected) return;
@@ -114,6 +122,7 @@ namespace OmarFromHell
         }
     }
 
+    // Staircase door that connects adjacent floors for both the player and Omar.
     public class FloorPortal : MonoBehaviour
     {
         private static readonly List<FloorPortal> All = new List<FloorPortal>();
@@ -122,6 +131,7 @@ namespace OmarFromHell
         public int direction; // +1 = up, -1 = down
         public FloorPortal destination;
 
+        // Sorts staircase doors on each floor (left = down, right = up) and links matching destination doors.
         public static void LinkAll(List<FloorPortal> list)
         {
             All.Clear();
@@ -159,23 +169,27 @@ namespace OmarFromHell
             }
         }
 
+        // Finds a staircase portal on a given floor going up (+1) or down (-1).
         public static FloorPortal FindOnFloor(int floor, int dir)
         {
             return All.Find(p => p.floorIndex == floor && p.direction == dir && p.destination != null);
         }
 
+        // Picks a random connected staircase portal on the specified floor for Omar's patrol.
         public static FloorPortal PickRandomOnFloor(int floor)
         {
             var matches = All.FindAll(p => p.floorIndex == floor && p.destination != null);
             return matches.Count > 0 ? matches[UnityEngine.Random.Range(0, matches.Count)] : null;
         }
 
+        // Returns the floor-level Y coordinate at the bottom of this door's collider.
         public float GetFloorY()
         {
             var col = GetComponent<Collider>();
             return col != null ? col.bounds.min.y : transform.position.y;
         }
 
+        // Teleports a character (Omar or player) to the linked floor portal and plays door SFX.
         public void Use(Transform character)
         {
             if (destination == null) return;
@@ -184,6 +198,7 @@ namespace OmarFromHell
             MediaManager.Instance?.PlayFoley("door");
         }
 
+        // Notifies Omar if he saw the player use the stairs, then teleports the player to the next floor.
         public void Use(PlayerController player)
         {
             if (destination == null) return;
@@ -192,6 +207,7 @@ namespace OmarFromHell
         }
     }
 
+    // Wardrobe that lets Om Omar hide from Omar Farag and plays the level start intro exit.
     public class HidingWardrobe : MonoBehaviour
     {
         private static readonly List<HidingWardrobe> All = new List<HidingWardrobe>();
@@ -199,26 +215,31 @@ namespace OmarFromHell
         private bool isTransitioning;
         private Vector3 exitPosition;
 
+        // Registers this wardrobe in the global list and computes the standing exit position in front of it.
         private void Awake()
         {
             if (!All.Contains(this)) All.Add(this);
             exitPosition = transform.position + new Vector3(0f, 0f, -0.85f);
         }
 
+        // Looks up a hiding wardrobe in the scene by its GameObject name.
         public static HidingWardrobe FindByName(string objName) => All.Find(w => w.name == objName);
 
+        // Starts the smooth slide-in coroutine to hide the player inside this wardrobe.
         public void Enter(PlayerController player)
         {
             if (isTransitioning || player.isHidden) return;
             StartCoroutine(EnterRoutine(player));
         }
 
+        // Starts the smooth slide-out coroutine so the player leaves the wardrobe.
         public void Exit(PlayerController player)
         {
             if (isTransitioning || !player.isHidden) return;
             StartCoroutine(ExitRoutine(player, null));
         }
 
+        // Places Om Omar inside the hallway wardrobe and walks her out at level start.
         public void PlayIntroExit(PlayerController player, Action onDone)
         {
             player.isHidden = true;
@@ -227,6 +248,7 @@ namespace OmarFromHell
             StartCoroutine(ExitRoutine(player, onDone));
         }
 
+        // Immediately pulls the player out of the wardrobe when caught or respawned.
         public void ForceEvict(PlayerController player)
         {
             StopAllCoroutines();
@@ -237,6 +259,7 @@ namespace OmarFromHell
             player.transform.position = exitPosition;
         }
 
+        // Plays creak noise, alerts Omar if he saw it, and smoothly slides the player inside.
         private IEnumerator EnterRoutine(PlayerController player)
         {
             isTransitioning = true;
@@ -259,6 +282,7 @@ namespace OmarFromHell
             isTransitioning = false;
         }
 
+        // Smoothly moves the player back out of the wardrobe and invokes optional completion callback.
         private IEnumerator ExitRoutine(PlayerController player, Action onDone)
         {
             isTransitioning = true;
@@ -281,6 +305,7 @@ namespace OmarFromHell
         }
     }
 
+    // Procedurally built Dining Room exit door that stays locked until all 5 pranks are completed.
     public class EscapeExitDoor : MonoBehaviour
     {
         public bool isUnlocked { get; private set; }
@@ -290,6 +315,7 @@ namespace OmarFromHell
         private GameObject lockVisual;
         private Light glowLight;
 
+        // Creates the 3D exit door, padlock, red/green Point Light, and trigger collider if not already present.
         public static EscapeExitDoor EnsureDiningRoomExit()
         {
             var existing = FindAnyObjectByType<EscapeExitDoor>();
@@ -329,6 +355,7 @@ namespace OmarFromHell
             return door;
         }
 
+        // Helper to spawn a colored 3D Cube primitive part under a parent transform.
         private static GameObject MakePart(Transform parent, string name, Vector3 pos, Vector3 scale, Color color)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -341,11 +368,13 @@ namespace OmarFromHell
             return go;
         }
 
+        // Updates the Arabic door sign text to show locked progress or unlocked status.
         public void RefreshSign(int done, int total)
         {
             SignLabel = isUnlocked ? "الباب اتفتح!" : $"مقفول ({done}/{total})";
         }
 
+        // Unlocks the door, turns the panel and light green, hides the padlock, and plays unlock SFX.
         public void Unlock()
         {
             isUnlocked = true;
@@ -356,6 +385,7 @@ namespace OmarFromHell
             MediaManager.Instance?.PlayFoley("unlock");
         }
 
+        // Lets the player escape if unlocked; otherwise plays locked SFX and shows remaining prank count.
         public void TryEscape(PlayerController player)
         {
             if (!isUnlocked)
@@ -368,6 +398,7 @@ namespace OmarFromHell
             StartCoroutine(EscapeRoutine(player));
         }
 
+        // Walks Om Omar outside into the yard and notifies GameManager to play the Ending video.
         private IEnumerator EscapeRoutine(PlayerController player)
         {
             player.isBusy = true;

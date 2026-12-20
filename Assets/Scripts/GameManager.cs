@@ -3,6 +3,7 @@ using UnityEngine.SceneManagement;
 
 namespace OmarFromHell
 {
+    // Manages game state, timer, lives, score, scene setup, and win/loss flow.
     public class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
@@ -26,6 +27,7 @@ namespace OmarFromHell
         public EscapeExitDoor ExitDoor { get; private set; }
         public GameHUD Hud { get; private set; }
 
+        // Automatically runs after any scene loads to make sure GameManager exists.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BootstrapScene()
         {
@@ -34,14 +36,17 @@ namespace OmarFromHell
             EnsureInScene();
         }
 
+        // Called whenever Unity switches to a new scene.
         private static void OnSceneLoaded(Scene s, LoadSceneMode m) => EnsureInScene();
 
+        // Spawns a GameManager object if the current scene does not have one.
         private static void EnsureInScene()
         {
             if (FindAnyObjectByType<GameManager>() != null) return;
             new GameObject("GameManager").AddComponent<GameManager>();
         }
 
+        // Initializes game state, disables legacy canvases, and sets up either menu or gameplay.
         private void Awake()
         {
             Instance = this;
@@ -58,6 +63,7 @@ namespace OmarFromHell
             WireSceneSystems();
         }
 
+        // Starts background audio/video manager and plays the closet intro when entering the house.
         private void Start()
         {
             MediaManager.EnsureInstance();
@@ -68,6 +74,7 @@ namespace OmarFromHell
             }
         }
 
+        // Finds scene objects and attaches Player, Enemy, Pranks, Interactables, Camera, and HUD scripts.
         private void WireSceneSystems()
         {
             var playerObj = GameObject.Find("OmOmar");
@@ -100,6 +107,7 @@ namespace OmarFromHell
             Hud = gameObject.AddComponent<GameHUD>();
         }
 
+        // Starts the level with Om Omar stepping out of the 1F hallway wardrobe.
         private void BeginClosetIntro()
         {
             isPlaying = true;
@@ -111,6 +119,7 @@ namespace OmarFromHell
             }
         }
 
+        // Handles Escape pause input and counts down the 5-minute level timer.
         private void Update()
         {
             if (Input.GetKeyDown(KeyCode.Escape) && !isGameOver)
@@ -127,6 +136,7 @@ namespace OmarFromHell
             }
         }
 
+        // Adds score, updates the exit door counter, plays prank video, and unlocks exit at 5/5.
         public void RegisterPrankCompleted(string prankName, int points)
         {
             pranksCompleted++;
@@ -142,6 +152,7 @@ namespace OmarFromHell
             }
         }
 
+        // Deducts a life when Omar catches the player, respawns both characters, and plays caught video.
         public void OnPlayerCaught()
         {
             if (isGameOver) return;
@@ -160,6 +171,7 @@ namespace OmarFromHell
             MediaManager.Instance?.PlayNextCaughtVideo();
         }
 
+        // Adds remaining-time bonus points and plays the full-screen Ending video on escape.
         public void OnPlayerEscaped()
         {
             if (isGameOver) return;
@@ -167,6 +179,7 @@ namespace OmarFromHell
             MediaManager.Instance?.PlayEndingVideo(() => EndGame(true));
         }
 
+        // Ends the match (win or loss) and freezes gameplay time.
         public void EndGame(bool victory)
         {
             isGameOver = true;
@@ -175,23 +188,27 @@ namespace OmarFromHell
             Time.timeScale = 0f;
         }
 
+        // Toggles the pause menu and freezes/resumes game time.
         public void TogglePause()
         {
             isPaused = !isPaused;
             Time.timeScale = isPaused ? 0f : 1f;
         }
 
+        // Reloads the current level from scratch.
         public void RestartLevel()
         {
             LoadScene(SceneManager.GetActiveScene().name);
         }
 
+        // Resets time scale and loads the requested Unity scene by name.
         public void LoadScene(string sceneName)
         {
             Time.timeScale = 1f;
             SceneManager.LoadScene(sceneName);
         }
 
+        // Converts a world Y height into a floor index (0 = Basement, 1 = 1F, 2 = 2F, 3 = 3F).
         public static int GetFloorIndex(float y)
         {
             if (y < -2f) return 0; // Basement
@@ -200,6 +217,7 @@ namespace OmarFromHell
             return 3; // 3F
         }
 
+        // Returns the Arabic room name based on the character's X and Y world coordinates.
         public static string GetRoomName(Vector3 pos)
         {
             int floor = GetFloorIndex(pos.y);

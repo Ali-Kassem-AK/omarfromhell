@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace OmarFromHell
 {
+    // Controls Om Omar's 3D movement, mouse click pathing, interactions, inventory, and respawn.
     public class PlayerController : MonoBehaviour
     {
         public float walkSpeed = 4.2f;
@@ -23,12 +24,14 @@ namespace OmarFromHell
         private Vector3 spawnPoint;
         private CharacterRig rig;
 
+        // Saves the starting spawn position and caches the CharacterRig for animations.
         private void Awake()
         {
             spawnPoint = transform.position;
             rig = GetComponent<CharacterRig>();
         }
 
+        // Processes keyboard movement, mouse clicks, hiding exit, and E key interaction every frame.
         private void Update()
         {
             if (portalCooldown > 0f) portalCooldown -= Time.deltaTime;
@@ -53,6 +56,7 @@ namespace OmarFromHell
                 TryInteractNearby();
         }
 
+        // Reads WASD/Arrow keys for 3D X/Z movement and Left Shift for sprinting.
         private void HandleKeyboardMovement()
         {
             float h = Input.GetAxisRaw("Horizontal");
@@ -66,6 +70,7 @@ namespace OmarFromHell
             MoveHorizontal(dir.x, speed, dir.y);
         }
 
+        // Raycasts from the mouse cursor on left-click to move to or interact with clicked objects.
         private void HandleMouseClick()
         {
             if (!Input.GetMouseButtonDown(0) || Camera.main == null) return;
@@ -102,6 +107,7 @@ namespace OmarFromHell
             }
         }
 
+        // Stores the clicked destination and checks if the player needs to change floors.
         private void SetClickGoal(Vector3 goal, MonoBehaviour interactable)
         {
             finalClickGoal = goal;
@@ -110,6 +116,7 @@ namespace OmarFromHell
             PlanNextStep();
         }
 
+        // Directs the player to the right staircase door first if the goal is on another floor.
         private void PlanNextStep()
         {
             if (Mathf.Abs(finalClickGoal.y - transform.position.y) > 1.8f)
@@ -127,6 +134,7 @@ namespace OmarFromHell
             moveTarget = new Vector3(finalClickGoal.x, transform.position.y, transform.position.z);
         }
 
+        // Walks step-by-step toward the clicked target, uses stairs if needed, then triggers interaction.
         private void StepTowardTarget()
         {
             if (!moveTarget.HasValue)
@@ -165,6 +173,7 @@ namespace OmarFromHell
             }
         }
 
+        // Moves Om Omar inside clamped X/Z room bounds, rotates to face movement, and emits footstep noise.
         private void MoveHorizontal(float dirX, float speed, float dirZ = 0f)
         {
             Vector3 pos = transform.position;
@@ -185,6 +194,7 @@ namespace OmarFromHell
             }
         }
 
+        // Checks nearby colliders within interactRange when E is pressed and interacts with the first valid object.
         private void TryInteractNearby()
         {
             Collider[] cols = Physics.OverlapSphere(transform.position, interactRange);
@@ -207,6 +217,7 @@ namespace OmarFromHell
             }
         }
 
+        // Runs the matching action for an item, prank spot, wardrobe, exit door, or staircase portal.
         private void ExecuteInteraction(MonoBehaviour target)
         {
             if (target is InteractableItem item) item.Collect(this);
@@ -216,8 +227,10 @@ namespace OmarFromHell
             else if (target is FloorPortal portal) { portal.Use(this); portalCooldown = 0.45f; }
         }
 
+        // Checks whether the player is currently carrying a specific prank item.
         public bool HasItem(string itemName) => carriedItems.Contains(itemName);
 
+        // Adds a collected item to inventory, plays grab SFX, and shows a toast message.
         public void AddItem(string itemName)
         {
             if (!carriedItems.Contains(itemName)) carriedItems.Add(itemName);
@@ -225,8 +238,10 @@ namespace OmarFromHell
             GameManager.Instance?.Hud?.ShowToast($"خدت: {PrankSystem.GetItemDisplayName(itemName)}");
         }
 
+        // Removes a prank item from inventory after arming its prank.
         public void ConsumeItem(string itemName) => carriedItems.Remove(itemName);
 
+        // Clears any active click-to-move destination or queued interaction.
         public void CancelClickNavigation()
         {
             moveTarget = null;
@@ -234,6 +249,7 @@ namespace OmarFromHell
             hasMultiFloorGoal = false;
         }
 
+        // Safely teleports Om Omar back to spawn after being caught (toggling CharacterController).
         public void RespawnSafe()
         {
             CancelClickNavigation();

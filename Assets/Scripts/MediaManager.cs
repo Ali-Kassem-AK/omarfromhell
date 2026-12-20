@@ -6,6 +6,7 @@ using UnityEngine.Video;
 
 namespace OmarFromHell
 {
+    // Persistent audio/video manager handling looping BGM ducking, Arabic voices, Foley SFX, and MP4 videos.
     public class MediaManager : MonoBehaviour
     {
         public static MediaManager Instance { get; private set; }
@@ -30,8 +31,10 @@ namespace OmarFromHell
         private int caughtIndex;
         private int chaseVoiceIndex;
 
+        // Resets prank and caught video playback indices to the first video when starting a new match.
         public void ResetOrder() { prankIndex = 0; caughtIndex = 0; }
 
+        // Spawns a single DontDestroyOnLoad MediaManager if one does not exist yet.
         public static void EnsureInstance()
         {
             if (Instance != null) return;
@@ -40,6 +43,7 @@ namespace OmarFromHell
             Instance = go.AddComponent<MediaManager>();
         }
 
+        // Sets up audio sources, starts looping background music, configures VideoPlayer, and loads MP4 lists.
         private void Awake()
         {
             bgmSource = gameObject.AddComponent<AudioSource>();
@@ -69,6 +73,7 @@ namespace OmarFromHell
             caughtVideos = LoadVideoList("Videos/CaughtByOmar");
         }
 
+        // Scans a StreamingAssets subfolder for MP4 files sorted by ordinal name (first to fifth).
         private string[] LoadVideoList(string subFolder)
         {
             string dir = Path.Combine(Application.streamingAssetsPath, subFolder);
@@ -77,6 +82,7 @@ namespace OmarFromHell
                 : Array.Empty<string>();
         }
 
+        // Maps ordinal words in video filenames ("first".."fifth") to numeric sort order.
         private static int OrdinalRank(string path)
         {
             string n = Path.GetFileName(path).ToLowerInvariant();
@@ -88,6 +94,7 @@ namespace OmarFromHell
             return 99;
         }
 
+        // Keeps BGM playing, smoothly ducks music volume during videos, and lets Space skip videos.
         private void Update()
         {
             if (bgmSource.clip != null && !bgmSource.isPlaying) bgmSource.Play();
@@ -99,6 +106,7 @@ namespace OmarFromHell
                 StopVideo();
         }
 
+        // Loads and plays a character's Arabic voice clip (alternating Chase lines deterministically).
         public void PlayVoice(string character, string category)
         {
             if (IsFullScreenVideoPlaying) return;
@@ -114,6 +122,7 @@ namespace OmarFromHell
             voiceSource.PlayOneShot(clip, 1f);
         }
 
+        // Plays a synthesized sound effect tone matching the interaction type (grab, door, soap, slap, etc.).
         public void PlayFoley(string kind)
         {
             if (IsVideoPlaying) return;
@@ -125,18 +134,21 @@ namespace OmarFromHell
             sfxSource.PlayOneShot(SynthesizeTone(freq, 0.22f), 0.7f);
         }
 
+        // Plays the next prank reaction MP4 in a small top-left corner frame without pausing gameplay.
         public void PlayNextPrankVideo()
         {
             if (prankVideos.Length == 0) return;
             PlayVideo(prankVideos[prankIndex++ % prankVideos.Length], false, null);
         }
 
+        // Plays the next caught-by-Omar MP4 in full screen while pausing gameplay.
         public void PlayNextCaughtVideo()
         {
             if (caughtVideos.Length == 0) return;
             PlayVideo(caughtVideos[caughtIndex++ % caughtVideos.Length], true, null);
         }
 
+        // Plays the full-screen Ending.mp4 video when Om Omar escapes, then triggers victory.
         public void PlayEndingVideo(Action onDone)
         {
             string path = Path.Combine(Application.streamingAssetsPath, "Videos/Ending/Ending.mp4");
@@ -144,6 +156,7 @@ namespace OmarFromHell
             else onDone?.Invoke();
         }
 
+        // Starts playing an MP4 file in either full-screen or corner mode and stops overlapping voices/SFX.
         private void PlayVideo(string path, bool fullScreen, Action callback)
         {
             voiceSource.Stop();
@@ -157,6 +170,7 @@ namespace OmarFromHell
             videoPlayer.Play();
         }
 
+        // Stops the active video, restores normal Time.timeScale if paused, and invokes the finish callback.
         private void StopVideo()
         {
             if (!IsVideoPlaying) return;
@@ -170,6 +184,7 @@ namespace OmarFromHell
             cb?.Invoke();
         }
 
+        // Renders the active video texture at its native aspect ratio (full-screen or gold-framed corner box).
         private void OnGUI()
         {
             if (!IsVideoPlaying) return;
@@ -201,6 +216,7 @@ namespace OmarFromHell
             DrawSkipBadge(frame.xMax - 132f, frame.y + 6f);
         }
 
+        // Computes a centered aspect-preserving rectangle inside a given screen area.
         private static Rect FitRect(float areaW, float areaH, float aspect)
         {
             float w = areaW;
@@ -209,6 +225,7 @@ namespace OmarFromHell
             return new Rect((areaW - w) * 0.5f, (areaH - h) * 0.5f, w, h);
         }
 
+        // Draws the "[SPACE] تخطي" skip hint badge on top of playing videos.
         private void DrawSkipBadge(float x, float y)
         {
             Rect r = new Rect(x, y, 126f, 24f);
@@ -224,6 +241,7 @@ namespace OmarFromHell
             GUI.Label(r, GameHUD.Ar("[SPACE] تخطي"), style);
         }
 
+        // Creates a 1x1 solid-color Texture2D for video backdrops and borders.
         private static Texture2D MakeTex(Color c)
         {
             var t = new Texture2D(1, 1);
@@ -232,6 +250,7 @@ namespace OmarFromHell
             return t;
         }
 
+        // Procedurally generates a 44.1 kHz decaying sine-wave AudioClip in memory for Foley SFX.
         private static AudioClip SynthesizeTone(float freq, float duration)
         {
             int sr = 44100;

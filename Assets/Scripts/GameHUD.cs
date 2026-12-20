@@ -3,10 +3,12 @@ using UnityEngine;
 
 namespace OmarFromHell
 {
+    // Draws all menus, Egyptian Arabic HUD panels, item silhouettes, exit sign, and hover cursor.
     public class GameHUD : MonoBehaviour
     {
         private static Font arabicFont;
 
+        // Loads and caches the Almarai-Bold Arabic font from Resources (with Tahoma fallback).
         public static Font GetArabicFont()
         {
             if (arabicFont == null)
@@ -30,6 +32,7 @@ namespace OmarFromHell
         private bool cursorIsBlue;
         private readonly Dictionary<string, Texture> itemIcons = new Dictionary<string, Texture>();
 
+        // Creates UI background textures, procedural yellow/blue cursors, and loads the 5 item silhouette icons.
         private void Awake()
         {
             darkBg = MakeTex(new Color(0.10f, 0.14f, 0.22f, 0.92f));
@@ -46,18 +49,21 @@ namespace OmarFromHell
                     itemIcons[img.sprite.name] = img.sprite.texture;
         }
 
+        // Displays a temporary notification banner at the top center of the screen.
         public void ShowToast(string message, float duration = 3f)
         {
             toastText = message;
             toastTimer = duration;
         }
 
+        // Counts down the toast timer and updates the hover cursor every frame.
         private void Update()
         {
             if (toastTimer > 0f) toastTimer -= Time.unscaledDeltaTime;
             UpdateHoverCursor();
         }
 
+        // Raycasts under the mouse and switches the cursor from yellow to blue over interactive objects.
         private void UpdateHoverCursor()
         {
             if (Camera.main == null) return;
@@ -82,6 +88,7 @@ namespace OmarFromHell
             }
         }
 
+        // Renders either the active menu scene or the full gameplay HUD, toasts, and pause/game-over popups.
         private void OnGUI()
         {
             var gm = GameManager.Instance;
@@ -104,6 +111,7 @@ namespace OmarFromHell
                 DrawModal(gm.isVictory ? $"كسبت يا بطل! النقاط: {gm.score}" : "خلصت اللعبة", "العب تاني", gm.RestartLevel, "القائمة الرئيسية", () => gm.LoadScene("MainMenu"));
         }
 
+        // Draws the Main Menu, Level Selection, and 3D Character Inspection UI screens.
         private void DrawMenuScene(GameManager gm)
         {
             string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
@@ -135,6 +143,7 @@ namespace OmarFromHell
             if (GUI.Button(new Rect(cx, 369, 320, 46), Ar("اطلع من اللعبة"), btn)) Application.Quit();
         }
 
+        // Projects the Dining Room exit door's world position to screen space and draws its Arabic sign.
         private void DrawExitDoorSign(GameManager gm)
         {
             var door = gm.ExitDoor;
@@ -147,6 +156,7 @@ namespace OmarFromHell
             GUI.Label(r, Ar(door.SignLabel), BoldLabel(13, col, TextAnchor.MiddleCenter));
         }
 
+        // Draws the top HUD bar showing score, countdown timer, lives, prank count, and current room.
         private void DrawTopStatsBar(GameManager gm)
         {
             GUI.DrawTexture(new Rect(0, 0, Screen.width, 44), darkBg);
@@ -163,6 +173,7 @@ namespace OmarFromHell
             GUI.Label(new Rect(Screen.width - 275, 4, 260, 36), Ar($"الأوضة: {room}"), BoldLabel(14, new Color(0.55f, 0.82f, 1f), TextAnchor.MiddleRight));
         }
 
+        // Draws the top-left panel with the 5 prank item silhouettes (turning green when collected).
         private void DrawItemSilhouettes(GameManager gm)
         {
             Rect box = new Rect(14, 54, 290, 76);
@@ -194,6 +205,7 @@ namespace OmarFromHell
             }
         }
 
+        // Draws the top-right checklist of all 5 prank tasks with room labels and armed/done status.
         private void DrawPrankTasksPanel(GameManager gm)
         {
             var spots = gm.Pranks?.Spots;
@@ -218,6 +230,7 @@ namespace OmarFromHell
             }
         }
 
+        // Draws the bottom-left bar listing the Arabic names of items currently carried by Om Omar.
         private void DrawCarryingBar(GameManager gm)
         {
             string items = "مفيش حاجة";
@@ -233,6 +246,7 @@ namespace OmarFromHell
             GUI.Label(new Rect(bar.x + 10, bar.y + 1, bar.width - 20, bar.height - 2), Ar($"شايل: {items}"), BoldLabel(13, new Color(1f, 0.85f, 0.45f), TextAnchor.MiddleRight));
         }
 
+        // Renders the green toast notification banner at top center.
         private void DrawToastBanner(string text)
         {
             Rect r = new Rect((Screen.width - 520) * 0.5f, 56, 520, 38);
@@ -240,6 +254,7 @@ namespace OmarFromHell
             GUI.Label(r, Ar(text), BoldLabel(14, Color.white, TextAnchor.MiddleCenter));
         }
 
+        // Draws a centered two-button modal dialog used for Pause, Victory, and Game Over screens.
         private void DrawModal(string title, string btn1, System.Action act1, string btn2, System.Action act2)
         {
             Rect box = new Rect((Screen.width - 360) * 0.5f, (Screen.height - 205) * 0.5f, 360, 205);
@@ -250,6 +265,7 @@ namespace OmarFromHell
             if (!string.IsNullOrEmpty(btn2) && GUI.Button(new Rect(box.x + 80, box.y + 134, 200, 40), Ar(btn2), btn)) act2?.Invoke();
         }
 
+        // Builds a bold Arabic GUIStyle for labels with custom size, color, and alignment.
         private static GUIStyle BoldLabel(int size, Color col, TextAnchor align)
         {
             return new GUIStyle(GUI.skin.label)
@@ -262,6 +278,7 @@ namespace OmarFromHell
             };
         }
 
+        // Builds a bold centered Arabic GUIStyle for clickable buttons.
         private static GUIStyle ArButton(int size)
         {
             return new GUIStyle(GUI.skin.button)
@@ -273,6 +290,7 @@ namespace OmarFromHell
             };
         }
 
+        // Creates a 1x1 solid-color Texture2D for drawing HUD backgrounds and gold accent bars.
         private static Texture2D MakeTex(Color c)
         {
             var t = new Texture2D(1, 1);
@@ -281,6 +299,7 @@ namespace OmarFromHell
             return t;
         }
 
+        // Procedurally draws a 32x32 RGBA32 glossy pointer cursor texture pixel-by-pixel.
         private static Texture2D BuildCursorTexture(Color mainCol, Color shineCol)
         {
             const int s = 32;

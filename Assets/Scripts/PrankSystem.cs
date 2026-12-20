@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace OmarFromHell
 {
+    // Data definition for a single prank (names, room, required item, points, color, and SFX).
     [System.Serializable]
     public struct PrankSpec
     {
@@ -17,6 +18,7 @@ namespace OmarFromHell
         public string sfxKey;
     }
 
+    // Component attached to each prank location in the house to track armed/completed state.
     public class PrankSpot : MonoBehaviour
     {
         public PrankSpec spec;
@@ -24,6 +26,7 @@ namespace OmarFromHell
         public bool isCompleted;
     }
 
+    // Manages all 5 pranks, arming animations, Omar's reactions, and 3D burst cube effects.
     public class PrankSystem : MonoBehaviour
     {
         public List<PrankSpot> Spots { get; } = new List<PrankSpot>();
@@ -37,12 +40,14 @@ namespace OmarFromHell
             new PrankSpec { prankName = "Computer Desk Scare",     displayName = "فزعة مكتب الكمبيوتر",  roomLabel = "المكتب - الدور 3",        requiredItem = "Twin-Bell Alarm Clock", itemDisplayName = "منبه بجرسين",          points = 200, fxColor = new Color(1f, 0.35f, 0.35f), sfxKey = "alarm" },
         };
 
+        // Translates an internal item key into its Egyptian Arabic display name.
         public static string GetItemDisplayName(string itemKey)
         {
             foreach (var p in AllPranks) if (p.requiredItem == itemKey) return p.itemDisplayName;
             return itemKey;
         }
 
+        // Finds the 5 PrankSpot objects in the scene, assigns their PrankSpec, and ensures trigger colliders.
         public void BindScenePranks()
         {
             Spots.Clear();
@@ -62,6 +67,7 @@ namespace OmarFromHell
             }
         }
 
+        // Checks if the player has the required item and starts arming the prank if valid.
         public void TrySetupPrank(PrankSpot spot, PlayerController player)
         {
             if (spot.isArmed || spot.isCompleted || player.isBusy) return;
@@ -73,6 +79,7 @@ namespace OmarFromHell
             StartCoroutine(SetupRoutine(spot, player));
         }
 
+        // Plays Om Omar's 1.4s setup animation, consumes the item, arms the prank, and alerts Omar.
         private IEnumerator SetupRoutine(PrankSpot spot, PlayerController player)
         {
             player.isBusy = true;
@@ -97,12 +104,14 @@ namespace OmarFromHell
             GameManager.Instance?.Hud?.ShowToast($"المقلب جاهز: {spot.spec.displayName}!");
         }
 
+        // Starts Omar's prank reaction when he walks into an armed prank spot.
         public void TriggerPrankOnOmar(PrankSpot spot, EnemyAI omar)
         {
             if (spot.isCompleted || omar.isReactingToPrank) return;
             StartCoroutine(ReactionRoutine(spot, omar));
         }
 
+        // Triggers camera zoom/shake, 3D burst cubes, Omar's slip/hop animation, and registers prank completion.
         private IEnumerator ReactionRoutine(PrankSpot spot, EnemyAI omar)
         {
             omar.isReactingToPrank = true;
@@ -129,11 +138,13 @@ namespace OmarFromHell
             GameManager.Instance?.RegisterPrankCompleted(spot.spec.displayName, spot.spec.points);
         }
 
+        // Spawns a colored 3D cube burst at the prank location.
         private void SpawnBurstFX(Vector3 pos, Color color)
         {
             StartCoroutine(BurstRoutine(pos, color));
         }
 
+        // Creates 24 rotating 3D cubes simulated with gravity (9.8 m/s^2) and cleans them up after 1.3s.
         private IEnumerator BurstRoutine(Vector3 pos, Color color)
         {
             const int count = 24;

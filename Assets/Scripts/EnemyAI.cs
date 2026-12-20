@@ -3,8 +3,10 @@ using UnityEngine;
 
 namespace OmarFromHell
 {
+    // Seven stealth AI states for Omar Farag.
     public enum AIState { Patrol, Suspicious, Chase, InvestigateLKP, Search, InspectCloset, Return }
 
+    // Controls Omar Farag's 7-state stealth AI, 3D vision cone, hearing, patrol, and catch sequence.
     public class EnemyAI : MonoBehaviour
     {
         public AIState state = AIState.Patrol;
@@ -29,6 +31,7 @@ namespace OmarFromHell
         private Quaternion spawnRotation;
         private CharacterRig rig;
 
+        // Saves Omar's initial 2F spawn position/rotation and caches CharacterRig.
         private void Awake()
         {
             spawnPoint = transform.position;
@@ -36,6 +39,7 @@ namespace OmarFromHell
             rig = GetComponent<CharacterRig>();
         }
 
+        // Safely teleports Omar back to his 2F spawn point and resets AI state to Patrol.
         public void RespawnSafe()
         {
             var cc = GetComponent<CharacterController>();
@@ -52,8 +56,10 @@ namespace OmarFromHell
             rig?.ResetPose();
         }
 
+        // Starts a delayed trip to investigate a newly armed prank.
         public void GoToPrank(Vector3 pos) => StartCoroutine(GoToPrankDelayed(pos));
 
+        // Waits 8 seconds so the player can escape/hide, then sends Omar to the armed prank location.
         private IEnumerator GoToPrankDelayed(Vector3 pos)
         {
             yield return new WaitForSeconds(8f);
@@ -64,12 +70,14 @@ namespace OmarFromHell
             state = AIState.InvestigateLKP;
         }
 
+        // Static helper used by footsteps and closets to alert Omar to nearby sounds.
         public static void ReportNoise(Vector3 sourcePos, float radius)
         {
             var ai = GameManager.Instance?.Enemy;
             if (ai != null) ai.OnHearNoise(sourcePos, radius);
         }
 
+        // If Omar sees the player enter a wardrobe, switches to InspectCloset to catch them inside.
         public void NotifyPlayerEnteredWardrobe(HidingWardrobe wardrobe, Vector3 playerPos)
         {
             if (CanSeePoint(playerPos))
@@ -82,6 +90,7 @@ namespace OmarFromHell
             }
         }
 
+        // If Omar sees the player take the stairs, records the destination floor to follow them.
         public void NotifyPlayerUsedPortal(FloorPortal portal, Vector3 playerPos)
         {
             if (portal == null || portal.destination == null) return;
@@ -96,6 +105,7 @@ namespace OmarFromHell
             }
         }
 
+        // Checks if a sound is within hearing range (reduced across floors) and turns Omar Suspicious.
         private void OnHearNoise(Vector3 pos, float radius)
         {
             if (isReactingToPrank || isCatching || state == AIState.Chase) return;
@@ -113,6 +123,7 @@ namespace OmarFromHell
             }
         }
 
+        // Runs vision checks, executes the current AI state, and checks for armed pranks every frame.
         private void Update()
         {
             var gm = GameManager.Instance;
@@ -125,6 +136,7 @@ namespace OmarFromHell
             CheckArmedPranksNearby();
         }
 
+        // Checks if Om Omar is visible; starts Chase on sight or InvestigateLKP when sight is lost.
         private void UpdateVision()
         {
             var player = GameManager.Instance.Player;
@@ -158,6 +170,7 @@ namespace OmarFromHell
             }
         }
 
+        // Tests same-floor, distance, FOV cone angle, and Physics.Raycast wall/closet occlusion.
         private bool CanSeePoint(Vector3 targetPos)
         {
             if (GameManager.GetFloorIndex(targetPos.y) != GameManager.GetFloorIndex(transform.position.y))
@@ -179,6 +192,7 @@ namespace OmarFromHell
             return true;
         }
 
+        // Executes behavior for the active AI state (Patrol, Suspicious, Chase, Investigate, Search, InspectCloset, Return).
         private void TickStateMachine()
         {
             switch (state)
@@ -253,6 +267,7 @@ namespace OmarFromHell
             }
         }
 
+        // Walks back and forth along the current floor and periodically uses stairs to switch floors.
         private void PatrolFloor()
         {
             int floor = GameManager.GetFloorIndex(transform.position.y);
@@ -286,6 +301,7 @@ namespace OmarFromHell
             rig?.SetMoving(true, false);
         }
 
+        // Moves Omar horizontally toward targetX and returns true once he arrives.
         private bool MoveTowardX(float targetX, float speed)
         {
             float dx = targetX - transform.position.x;
@@ -305,6 +321,7 @@ namespace OmarFromHell
             return false;
         }
 
+        // Triggers any armed prank on Omar's current floor when he walks close to it.
         private void CheckArmedPranksNearby()
         {
             var pranks = GameManager.Instance?.Pranks;
@@ -322,6 +339,7 @@ namespace OmarFromHell
             }
         }
 
+        // Plays the 1.35-second shabshab beat-up and flinch animation before notifying GameManager of the catch.
         private IEnumerator CatchSequence(PlayerController player)
         {
             isCatching = true;

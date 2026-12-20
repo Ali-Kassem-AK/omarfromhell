@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace OmarFromHell
 {
+    // Handles procedural character animations (walking bob, prank setup, reactions, shabshab beat-up).
     public class CharacterRig : MonoBehaviour
     {
         private Transform visualRoot;
@@ -12,6 +13,7 @@ namespace OmarFromHell
         private bool isMoving;
         private bool isRunning;
 
+        // Caches the visual mesh root and builds hidden action arms (plus Omar's 3D shabshab).
         private void Awake()
         {
             visualRoot = transform.childCount > 0 ? transform.GetChild(0) : transform;
@@ -19,6 +21,7 @@ namespace OmarFromHell
             BuildActionArms();
         }
 
+        // Builds left/right action arms from primitives and attaches the blue shabshab to Omar's right hand.
         private void BuildActionArms()
         {
             bool isEnemy = name.Contains("OmarFarag");
@@ -43,6 +46,7 @@ namespace OmarFromHell
             rightArm.gameObject.SetActive(false);
         }
 
+        // Creates a single articulated arm (sleeve, forearm, and hand sphere) under visualRoot.
         private Transform CreateArm(string armName, Vector3 localPos, Color sleeveCol)
         {
             var pivot = new GameObject(armName).transform;
@@ -58,6 +62,7 @@ namespace OmarFromHell
             return pivot;
         }
 
+        // Helper to spawn a colored primitive body part without a collider.
         private static Transform MakePart(string partName, PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Color color)
         {
             var go = GameObject.CreatePrimitive(type);
@@ -70,12 +75,14 @@ namespace OmarFromHell
             return go.transform;
         }
 
+        // Updates whether the character is currently walking or sprinting.
         public void SetMoving(bool moving, bool running)
         {
             isMoving = moving;
             isRunning = running;
         }
 
+        // Applies vertical stride bobbing and arm swing while moving.
         private void LateUpdate()
         {
             if (!isMoving) return;
@@ -87,6 +94,7 @@ namespace OmarFromHell
             rightArm.localRotation = Quaternion.Euler(-swing, 0f, 0f);
         }
 
+        // Plays Om Omar's crouching forward pose while arming a prank.
         public void PlaySetupPose(float t)
         {
             visualRoot.localPosition = baseLocalPos + Vector3.down * 0.22f;
@@ -96,6 +104,7 @@ namespace OmarFromHell
             rightArm.localRotation = Quaternion.Euler(-55f - reach, 0f, 0f);
         }
 
+        // Plays Omar's sideways bathroom slip fall or startled bounce hop when hit by a prank.
         public void PlayReactionPose(float t, bool sidewaysFall)
         {
             if (sidewaysFall)
@@ -114,6 +123,7 @@ namespace OmarFromHell
             rightArm.localRotation = Quaternion.Euler(-120f, 0f, 20f);
         }
 
+        // Shows Omar's action arms + shabshab and swings them rapidly during a catch.
         public void PlayBeatUpPose(float t)
         {
             leftArm.gameObject.SetActive(true);
@@ -124,6 +134,7 @@ namespace OmarFromHell
             leftArm.localRotation = Quaternion.Euler(-18f + swing * 12f, 0f, 0f);
         }
 
+        // Shows Om Omar's arms raised defensively while recoiling during a catch.
         public void PlayHitFlinch(float t)
         {
             leftArm.gameObject.SetActive(true);
@@ -134,6 +145,7 @@ namespace OmarFromHell
             rightArm.localRotation = Quaternion.Euler(-70f - recoil * 20f, -18f, 0f);
         }
 
+        // Hides the action arms and restores the character mesh to its default neutral pose.
         public void ResetPose()
         {
             leftArm.gameObject.SetActive(false);
@@ -145,6 +157,7 @@ namespace OmarFromHell
         }
     }
 
+    // Dynamic perspective camera with player follow, prank zoom/shake, and user 3D orbit/zoom controls.
     public class CameraFollow : MonoBehaviour
     {
         public Transform target;
@@ -158,8 +171,10 @@ namespace OmarFromHell
         private float focusTimer;
         private float shakeMagnitude;
 
+        // Records the camera's starting Z distance from the house.
         private void Awake() => baseDist = Mathf.Abs(transform.position.z);
 
+        // Temporarily zooms the camera onto a prank location with screen shake.
         public void TriggerFocusAndShake(Vector3 worldPos, float duration, float shake)
         {
             focusTarget = worldPos;
@@ -167,6 +182,7 @@ namespace OmarFromHell
             shakeMagnitude = shake;
         }
 
+        // Reads Scroll zoom, Right-Click orbit, and R reset, then smoothly positions and rotates the camera.
         private void LateUpdate()
         {
             float scroll = Input.GetAxis("Mouse ScrollWheel");
